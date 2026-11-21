@@ -1,6 +1,9 @@
 title: Home
 icon: home
 
+options:
+  preview: "https://new.cdsh.de"
+
 tabs:
   content:
     label: Page Content

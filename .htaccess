@@ -38,7 +38,11 @@ RewriteRule ^kirby/(.*) index.php [L]
 # make site links work
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*) index.php [L]
+RewriteRule ^(api|panel|media|content|kirby)(.*)$ index.php [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.html [L]
 
 </IfModule>
 

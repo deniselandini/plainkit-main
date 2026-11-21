@@ -1,6 +1,9 @@
 title: AGB
 icon: lock
 
+options:
+  preview: "https://new.cdsh.de/agb"
+
 tabs:
   content:
     label: Page Content

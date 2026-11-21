@@ -39,8 +39,8 @@ Projects-list:
     - file://urh1ou3wqlvc26ls
   project_categories: Graduates 2022
   project_subjects: Choreography
-  project_description_left: teato
-  project_description_right: teato
+  project_description_left: text
+  project_description_right: text
   project_impressions_header: Impressions
   project_video_impressions: [ ]
   project_photo_impressions: [ ]
@@ -54,8 +54,8 @@ Projects-list:
     - file://pkcw7ye5zkypcmme
   project_categories: 2nd Schoolyear_2023
   project_subjects: Solo project
-  project_description_left: teato
-  project_description_right: teato
+  project_description_left: text
+  project_description_right: text
   project_impressions_header: Impressions
   project_video_impressions: [ ]
   project_photo_impressions: [ ]
@@ -123,8 +123,8 @@ Projects-list:
     - file://lvh7fszsiupmmejf
   project_categories: 2nd Schoolyear 2025
   project_subjects: Solo project
-  project_description_left: teato
-  project_description_right: teato
+  project_description_left: text
+  project_description_right: text
   project_impressions_header: Impressions
   project_video_impressions: [ ]
   project_photo_impressions: [ ]

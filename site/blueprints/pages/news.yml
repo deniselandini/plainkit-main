@@ -1,6 +1,9 @@
 title: News
 icon: static
 
+options:
+  preview: "https://new.cdsh.de/aktuelles"
+
 tabs:
   content:
     label: Page Content

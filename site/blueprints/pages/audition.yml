@@ -1,6 +1,9 @@
 title: Auditions
 icon: project
 
+options:
+  preview: "https://new.cdsh.de/auditions"
+
 tabs:
   content:
     label: Page Content

@@ -1,6 +1,9 @@
 title: Team
 icon: users
 
+options:
+  preview: "https://new.cdsh.de/team"
+
 tabs:
   content:
     label: Page Content

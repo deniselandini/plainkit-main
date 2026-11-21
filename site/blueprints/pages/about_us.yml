@@ -1,6 +1,9 @@
 title: About Us
 icon: question
 
+options:
+  preview: "https://new.cdsh.de/about_us"
+
 tabs:
   content:
     label: Page Content

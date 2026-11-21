@@ -1,6 +1,9 @@
 title: Education
 icon: book
 
+options:
+  preview: "https://new.cdsh.de/ausbildung"
+
 tabs:
   content:
     label: Page Content

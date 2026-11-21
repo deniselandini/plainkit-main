@@ -1,6 +1,9 @@
 title: FAQ
 icon: question
 
+options:
+  preview: "https://new.cdsh.de/faq"
+
 tabs:
   content:
     label: Page Content

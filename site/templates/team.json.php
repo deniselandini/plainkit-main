@@ -35,18 +35,19 @@ foreach ($page->roles_manager()->toStructure() as $role) {
 }
 if ($searchId) {
     $member = $membersStructure->findBy('member_id', $searchId);
-    $roleValues = $member->member_role()->split(',');
-    $rolesArray = [];
-
-    foreach ($roleValues as $roleValue) {
-        $roleValue = trim($roleValue);
-        $rolesArray[] = [
-            'id' => $roleValue,
-            'name' => $roles_map[$roleValue] ?? $roleValue
-        ];
-    }
 
     if ($member) {
+        $roleValues = $member->member_roles()->split(',');
+        $rolesArray = [];
+
+        foreach ($roleValues as $roleValue) {
+            $roleValue = trim($roleValue);
+            $rolesArray[] = [
+                'id' => $roleValue,
+                'name' => $roles_map[$roleValue] ?? $roleValue
+            ];
+        }
+
         $imageFile = $member->member_image()->toFile();
         $roleId = $member->member_role()->value();
         return [
@@ -59,6 +60,32 @@ if ($searchId) {
             'src' => $imageFile ? $imageFile->url() : null,
         ];
     } else {
+        $docent = $docentsStructure->findBy('member_id', $searchId);
+
+        if ($docent) {
+            $roleValues = $docent->member_role()->split(',');
+            $rolesArray = [];
+
+            foreach ($roleValues as $roleValue) {
+                $roleValue = trim($roleValue);
+                $rolesArray[] = [
+                    'id' => $roleValue,
+                    'name' => $roles_map[$roleValue] ?? $roleValue
+                ];
+            }
+            $imageFile = $docent->member_image()->toFile();
+            $roleId = $docent->member_role()->value();
+            return [
+                'id' => $docent->member_id()->value(),
+                'name' => $docent->member_name()->value(),
+                'biographyLeft' => $docent->member_biography_left()->value(),
+                'biographyRight' => $docent->member_biography_right()->value(),
+                'roles' => $rolesArray,
+                'subjects' => $docent->member_subjects()->split(','),
+                'src' => $imageFile ? $imageFile->url() : null,
+            ];
+        }
+
         return ['error' => 'Member not found'];
     }
 

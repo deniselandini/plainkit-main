@@ -1,6 +1,9 @@
 title: Impressum
 icon: lock
 
+options:
+  preview: "https://new.cdsh.de/impressum"
+
 tabs:
   content:
     label: Page Content

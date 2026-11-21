@@ -1,6 +1,9 @@
 title: Projects
 icon: image
 
+options:
+  preview: false
+
 tabs:
   content:
     label: Projects List

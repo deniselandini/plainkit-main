@@ -1,6 +1,9 @@
 title: Data protection
 icon: lock
 
+options:
+  preview: "https://new.cdsh.de/datenschutz"
+
 tabs:
   content:
     label: Page Content

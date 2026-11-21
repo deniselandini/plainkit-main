@@ -1,6 +1,9 @@
 title: Classes
 icon: graduation-cap
 
+options:
+  preview: "https://new.cdsh.de/students"
+
 tabs:
   content:
     label: Classi e Gruppi

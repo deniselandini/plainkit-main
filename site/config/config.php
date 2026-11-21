@@ -1,5 +1,8 @@
 <?php
+
 use Kirby\Http\Response;
+use Kirby\Toolkit\Str;
+use Kirby\Toolkit\Tpl;
 
 $allowed_origins = [
     'http://localhost:3000',
@@ -99,11 +102,11 @@ return [
                         header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
                         header('Access-Control-Max-Age: 86400');
                     }
-                    $page = page('aboutUs');
+                    $page = page('about-us');
                     if (!$page) {
                         return new Response('About page not found', 'application/json', 404);
                     }
-                    return require kirby()->root('templates') . '/aboutUs.json.php';
+                    return require kirby()->root('templates') . '/about-us.json.php';
                 }
             ],
 
@@ -219,122 +222,6 @@ return [
                     return require kirby()->root('templates') . '/auditions.json.php';
                 }
             ],
-            [
-                'pattern' => 'form/audition',
-                'method' => 'POST|OPTIONS',
-                'action' => function () {
-
-                    header('Access-Control-Allow-Origin: http://localhost:3000');
-                    header('Access-Control-Allow-Methods: POST, OPTIONS');
-                    header('Access-Control-Allow-Headers: Content-Type, Authorization');
-
-                    if (kirby()->request()->method() === 'OPTIONS') {
-                        return response::json([], 200);
-                    }
-
-                    $request = kirby()->request();
-                    $data = $request->data();
-                    $files = $request->files();
-                    $getArray = function ($key) use ($data) {
-                        if (isset($data[$key])) {
-                            return is_array($data[$key])
-                                ? $data[$key]
-                                : array_filter(array_map('trim', explode(',', $data[$key])));
-                        }
-
-                        if (isset($data[$key . '[]'])) {
-                            return is_array($data[$key . '[]'])
-                                ? $data[$key . '[]']
-                                : [$data[$key . '[]']];
-                        }
-
-                        return [];
-                    };
-                    $getBool = function ($key) use ($data) {
-                        if (!isset($data[$key]))
-                            return false;
-                        return filter_var($data[$key], FILTER_VALIDATE_BOOLEAN);
-                    };
-
-                    $normalized = [
-                        'vorname' => $data['vorname'] ?? '',
-                        'nachname' => $data['nachname'] ?? '',
-                        'geburtsdatum' => $data['geburtsdatum'] ?? '',
-                        'email' => $data['email'] ?? '',
-                        'telefon' => $data['telefon'] ?? '',
-                        'strasse' => $data['strasse'] ?? '',
-                        'hausnummer' => $data['hausnummer'] ?? '',
-                        'plz' => $data['plz'] ?? '',
-                        'ort' => $data['ort'] ?? '',
-                        'muttersprache' => $data['muttersprache'] ?? '',
-                        'audition_selection' => $getArray('audition_selection'),
-                        'erf_mog_list' => $getArray('erf_mog_list'),
-                        'zusatzliche_fahigkeiten' => $data['zusatzliche_fahigkeiten'] ?? '',
-                        'accept_data_verbindliche_anmeldung' => $getBool('accept_data_verbindliche_anmeldung'),
-                        'accept_data_datenschutz' => $getBool('accept_data_datenschutz'),
-                    ];
-
-                    $required = [
-                        'vorname',
-                        'nachname',
-                        'geburtsdatum',
-                        'email'
-                    ];
-
-                    foreach ($required as $field) {
-                        if (empty($normalized[$field])) {
-                            return response::json(['error' => "Missing field: $field"], 400);
-                        }
-                    }
-
-                    if (!$normalized['accept_data_verbindliche_anmeldung'] || !$normalized['accept_data_datenschutz']) {
-                        return response::json(['error' => 'You must accept required terms'], 400);
-                    }
-
-                    $picture = $files->get('picture');
-
-                    if (!$picture) {
-                        return response::json(['error' => 'Picture profile required'], 400);
-                    }
-
-                    try {
-                        kirby()->email([
-                            'to' => 'auditions@cdsh.de', // Email of who is receiving the audition
-                            'from' => 'no-reply@cdsh.de',   // username SMTP
-                            'replyTo' => $normalized['email'],
-                            'subject' => 'New Audition: ' . $normalized['vorname'] . ' ' . $normalized['nachname'],
-                            'template' => 'audition',
-                            'data' => [
-                                'vorname' => $normalized['vorname'],
-                                'nachname' => $normalized['nachname'],
-                                'email' => $normalized['email'],
-                                'geburtsdatum' => $normalized['geburtsdatum'],
-                                'telefon' => $normalized['telefon'] ?: 'N/A',
-                                'address' => trim($normalized['strasse'] . ' ' . $normalized['hausnummer']),
-                                'stadt' => trim($normalized['plz'] . ' ' . $normalized['ort']),
-                                'sprache' => $normalized['muttersprache'],
-                                'audition_selection' => $normalized['audition_selection'] ?? [],
-                                'erf_mog_list' => $normalized['erf_mog_list'] ?? [],
-                                'zusatzliche_fahigkeiten' => $normalized['zusatzliche_fahigkeiten'] ?? '',
-                            ],
-                            'attachments' => [
-                                $picture['tmp_name'] // attachments
-                            ]
-                        ]);
-
-                        return response::json([
-                            'status' => 'success',
-                            'message' => 'Candidacy sent succesfully'
-                        ]);
-
-                    } catch (Exception $e) {
-                        return response::json([
-                            'status' => 'error',
-                            'message' => 'Error: ' . $e->getMessage()
-                        ], 500);
-                    }
-                }
-            ],
 
             // NEWS
             [
@@ -440,13 +327,13 @@ return [
 
     'email' => [
         'transport' => [
-            'type' => 'smtp',
-            'host' => $_ENV['SMTP_HOST'] ?? null,
-            'port' => 587,
-            'security' => 'tls',
-            'auth' => true,
-            'username' => $_ENV['SMTP_USER'] ?? null,
-            'password' => $_ENV['SMTP_PASS'] ?? null,
+            'type'     => 'smtp',
+            'host'     => 'smtp.ionos.de', //'live.smtp.mailtrap.io', // Notice: "live", not "sandbox"
+            'port'     => 587,
+            'security' => true,
+            'auth'     => true,
+            'username' => 'no-reply@cdsh.eu', //'api',                // In live mode, the username is always 'api'
+            'password' => 'CcC3f2kanC', //'349ac56941003bc1889ef3b6d13dbe28', // YOUR API KEY GOES HERE
         ]
     ],
 
@@ -485,59 +372,117 @@ return [
                 $data = $request->data();
                 $files = $request->files();
 
-                // Required fields (mirror your Yup rules)
                 $required = [
+                    'audition_selection',
+                    //
                     'vorname',
                     'nachname',
                     'geburtsdatum',
+                    'staatsangehorigkeiten',
+                    'muttersprache',
+                    'fremdsprachen',
+                    'pronomen',
+                    //
+                    //'durchsuchen',
+                    //
+                    'strasse',
+                    'hausnummer',
+                    'plz',
+                    'ort',
                     'email',
+                    'confirm_email',
+                    'telefon',
+                    //
+                    'schulabschluss',
+                    'tanzabschluss',
+                    //
+                    'erf_mog_list',
+                    'zusatzliche_fahigkeiten',
+                    //
+                    'aufmerksam_geworden',
+                    //
                     'accept_data_verbindliche_anmeldung',
                     'accept_data_datenschutz'
                 ];
-
                 foreach ($required as $field) {
                     if (empty($data[$field])) {
                         return response::json([
-                            'error' => "Missing field: $field"
+                            'error' => "Missing fields " . $field
                         ], 400);
                     }
                 }
 
                 // File validation
                 $picture = $files->get('durchsuchen');
-
                 if (empty($picture)) {
-                        return response::json(['error' => 'Portrait photo required'], 400);
+                    return response::json(['error' => 'Portrait photo required'], 400);
                 }
                 if ($picture['error'] !== UPLOAD_ERR_OK) {
                     return response::json(['error' => 'Upload failed'], 400);
                 }
-
                 if ($picture['size'] > 3 * 1024 * 1024) {
                     return response::json(['error' => 'File too large'], 400);
                     return response::json(['error' => 'File too large'], 400);
                 }
-
                 $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/bmp'];
                 if (!in_array($picture['type'], $allowed)) {
                     return response::json(['error' => 'Invalid file type'], 400);
                     return response::json(['error' => 'Invalid file type'], 400);
                 }
 
+                $extension = pathinfo($picture['name'], PATHINFO_EXTENSION);
+                $safeName = Str::slug($data['vorname'] . '_' . $data['nachname']);
+                $customName = $safeName . '.' . $extension;
+                $tempPath = kirby()->root('cache') . '/' . $customName;
+
                 // Send email
-                kirby()->email([
-                'to'      => 'auditions@cdsh.de',
-                'from'    => 'no-reply@cdsh.de',
-                'replyTo' => $data['email'],
-                'subject' => 'Neue Audition-Anmeldung',
-                'body' => "Neue Audition-Anmeldung von {$data['vorname']} {$data['nachname']}",
-                'html'    => tpl::load(kirby()->root('templates') . '/emails/audition.php', [
-                    'data' => $data
-                ]),
-                'attachments' => [
-                    $picture['tmp_name']
-                ]
-                ]);
+                if (move_uploaded_file($picture['tmp_name'], $tempPath)) {
+                    try {
+                        kirby()->email([
+                            'to'      => 'lambertinialessandro16@gmail.com', // info@cdsh.eu
+                            'from'    => 'no-reply@cdsh.eu',
+                            'replyTo' => $data['email'],
+                            'subject' => 'Neue Audition-Anmeldung',
+                            'body'        => [
+                                'html' => Tpl::load(kirby()->root('templates') . '/emails/audition.php', [
+                                    'data' => $data
+                                ]),
+                                'text' => "Neue Audition-Anmeldung von {$data['vorname']} {$data['nachname']}."
+                            ],
+                            'attachments' => [
+                                $tempPath
+                            ]
+                        ]);
+                    } catch (Exception $e) {
+                        return response::json([
+                            'status' => 'error',
+                            'message' => 'Email could not be sent: ' . $e->getMessage()
+                        ], 500);
+                    }
+                } else {
+                    return response::json(['error' => 'Could not process the image file'], 500);
+                }
+
+                unlink($tempPath);
+
+                if ($data["accept_data_newsletter_empfangen"]) {
+                    $ionos_form_url = 'https://newsletter.cdsh.de/hp/ErYelopOtjz77GqaFnq9Ow/signup'; 
+
+                    $newsletterData = [
+                        "standard" => [
+                            "EMAIL"     => $data['email'],
+                            "FIRSTNAME" => $data['vorname'],
+                            "LASTNAME"  => $data['nachname']
+                        ]
+                    ];
+                    
+                    Kirby\Http\Remote::post($ionos_form_url, [
+                        'data' => json_encode($newsletterData),
+                        'headers' => [
+                            'Content-Type: application/json'
+                        ]
+                    ]);
+                }
 
                 return response::json([
                     'status' => 'ok',
