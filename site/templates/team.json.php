@@ -39,7 +39,6 @@ if ($searchId) {
     if ($member) {
         $roleValues = $member->member_roles()->split(',');
         $rolesArray = [];
-
         foreach ($roleValues as $roleValue) {
             $roleValue = trim($roleValue);
             $rolesArray[] = [
@@ -49,7 +48,6 @@ if ($searchId) {
         }
 
         $imageFile = $member->member_image()->toFile();
-        $roleId = $member->member_role()->value();
         return [
             'id' => $member->member_id()->value(),
             'name' => $member->member_name()->value(),
@@ -98,11 +96,21 @@ if ($searchId) {
 
     foreach ($membersStructure as $member) {
         $imageFile = $member->member_image()->toFile();
-        $roleId = $member->member_role()->value();
+
+        $roleValues = $member->member_roles()->split(',');
+        $rolesArray = [];
+        foreach ($roleValues as $roleValue) {
+            $roleValue = trim($roleValue);
+            $rolesArray[] = [
+                'id' => $roleValue,
+                'name' => $roles_map[$roleValue] ?? $roleValue
+            ];
+        }
+        
         $teamArray[] = [
             'id' => $member->member_id()->value(),
             'name' => $member->member_name()->value(),
-            'role' => $roles_map[$roleId] ?? $roleId,
+            'roles' => $rolesArray,
             'subjects' => $member->member_subjects()->split(','),
             'src' => $imageFile ? $imageFile->url() : null,
         ];

@@ -37,8 +37,23 @@ tabs:
       line_1:
         type: line
       section_date_auditions_label:
-        label: 1. Auditions List
+        label: 2. Auditions List
         type: headline
+      
+      video_auditions_label:
+        label: Video Audition Label
+        type: text
+        required: true
+      
+      live_auditions_label:
+        label: Live Audition Label
+        type: text
+        required: true
+      
+      in_person_auditions_label:
+        label: In-person Audition Label
+        type: text
+        required: true
 
       auditions_list:
         label: Auditions
@@ -55,13 +70,60 @@ tabs:
             label: Place
             type: text
             required: true
+      
+      line_2:
+        type: line
+      section_date_:
+        label: 3. Other options
+        type: headline
+      
+      image_upload_text:
+        label: Upload image text explanation
+        type: textarea
+        buttons: 
+          - bold
+          - italic
+          - ul
+          - ol
+      
+      experiences_list:
+        label: Experiences
+        type: structure
+        columns:
+          experience_id: 1/2
+          experience_name: 1/2
+        fields:
+          experience_id:
+            label: id
+            type: text
+            required: true
+          experience_name:
+            label: Experience
+            type: text
+            required: true
+      
+      hear_about_us_list:
+        label: How did you hear about us
+        type: structure
+        columns:
+          option_id: 1
+          option_name: 1
+        fields:
+          option_id:
+            label: id
+            type: text
+            required: true
+          option_name:
+            label: option
+            type: text
+            required: true
          
       # --- SECTION 3: SETTINGS & DOWNLOAD ---
-      line_2:
+      line_3:
         type: line
 
       section_settings_label:
-        label: 2. Settings & Files
+        label: 4. Settings & Files
         type: headline
 
       auditions_active:
